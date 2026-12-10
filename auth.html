@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask AUM: sign in</title>
+  <link rel="stylesheet" href="taskpane.css">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <main><p id="say" class="quiet">Signing you in…</p></main>
+  <script>
+    // The sign-in for an Outlook too old for nested app authentication. The pane opens this page in
+    // an Office dialog; it signs in with Microsoft by redirect and hands the token back to the pane.
+    // Its address (…/auth.html) must be a single-page-app redirect URI on the Ask AUM app registration.
+    (function () {
+      "use strict";
+      var cfg = window.ASK_AUM_CONFIG;
+
+      function tell(message) {
+        try {
+          Office.context.ui.messageParent(JSON.stringify(message));
+        } catch (e) {
+          document.getElementById("say").textContent = message.error
+            ? "Couldn't sign you in. Close this window and try again."
+            : "Signed in. You can close this window.";
+        }
+      }
+
+      Office.onReady(async function () {
+        try {
+          var pca = await msal.PublicClientApplication.createPublicClientApplication({
+            auth: {
+              clientId: cfg.clientId,
+              authority: "https://login.microsoftonline.com/" + cfg.tenantId,
+              redirectUri: window.location.origin + window.location.pathname,
+            },
+            cache: { cacheLocation: "sessionStorage" },
+          });
+          var result = await pca.handleRedirectPromise();
+          if (result && result.accessToken) {
+            tell({ token: result.accessToken, until: result.expiresOn ? result.expiresOn.getTime() : 0 });
+            return;
+          }
+          await pca.acquireTokenRedirect({ scopes: cfg.scopes });
+        } catch (error) {
+          console.error("Ask AUM sign-in:", error);
+          tell({ error: String((error && error.errorCode) || "failed") });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

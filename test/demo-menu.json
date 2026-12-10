@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Demo User",
+  "email": "demo.user@mittalinvestments.com",
+  "mailbox": "aum@mittalinvestments.com",
+  "skills": [
+    {
+      "skill": "sample",
+      "label": "Sample",
+      "tag": "[Sample]",
+      "about": "A made-up skill, to show how the pane looks.",
+      "questions": [
+        {
+          "text": "What happened last month?",
+          "expect": "a table with an Excel file",
+          "subject": "[Sample] What happened last month",
+          "body": "What happened last month?"
+        },
+        {
+          "text": "Send me the yearly report.",
+          "expect": "a PDF report",
+          "subject": "[Sample] Send me the yearly report",
+          "body": "Send me the yearly report."
+        },
+        {
+          "text": "A longer question, to show how a subject line is cut at a word when the question runs past the room a subject has.",
+          "expect": "",
+          "subject": "[Sample] A longer question, to show how a subject line is…",
+          "body": "A longer question, to show how a subject line is cut at a word when the question runs past the room a subject has."
+        }
+      ]
+    },
+    {
+      "skill": "another",
+      "label": "Another",
+      "tag": "[Another]",
+      "about": "",
+      "questions": []
+    }
+  ]
+}

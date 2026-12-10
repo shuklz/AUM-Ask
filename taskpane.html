@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask AUM</title>
+  <link rel="stylesheet" href="taskpane.css">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="config.js"></script>
+  <script src="ask.js"></script>
+  <script src="taskpane.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="om" aria-hidden="true">ॐ</div>
+    <div>
+      <h1>Ask AUM</h1>
+      <p id="who" class="who"></p>
+    </div>
+  </header>
+
+  <main>
+    <!-- one of these sections shows at a time -->
+    <section id="state-loading" class="state">
+      <p class="quiet">Getting your questions…</p>
+    </section>
+
+    <section id="state-signin" class="state" hidden>
+      <p>Sign in with your work account to see your AUM skills.</p>
+      <button id="signin" class="primary" type="button">Sign in</button>
+    </section>
+
+    <section id="state-empty" class="state" hidden>
+      <p>You don't have any AUM skills yet: ask Sanjay.</p>
+    </section>
+
+    <section id="state-error" class="state" hidden>
+      <p>Couldn't load your questions. Try again.</p>
+      <button id="retry" class="primary" type="button">Try again</button>
+    </section>
+
+    <section id="state-outside" class="state" hidden>
+      <p>Ask AUM opens inside Outlook: look for the Ask AUM button on a message.</p>
+    </section>
+
+    <section id="state-menu" hidden>
+      <nav id="pills" class="pills" aria-label="Your AUM skills"></nav>
+      <p id="about" class="about"></p>
+      <ul id="questions" class="questions"></ul>
+
+      <form id="own" class="own">
+        <label for="own-text">Type your own</label>
+        <textarea id="own-text" rows="3" maxlength="2000"></textarea>
+        <button id="own-compose" class="primary" type="submit" disabled>Compose</button>
+      </form>
+    </section>
+
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <!-- outside Outlook (the demo page) the email is shown here instead of opened -->
+    <section id="preview" class="preview" hidden>
+      <h2>The email Outlook would open</h2>
+      <dl>
+        <dt>To</dt><dd id="preview-to"></dd>
+        <dt>Subject</dt><dd id="preview-subject"></dd>
+      </dl>
+      <p id="preview-body"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Pick a question and the email opens ready to send. AUM answers by email.</p>
+  </footer>
+</body>
+</html>
