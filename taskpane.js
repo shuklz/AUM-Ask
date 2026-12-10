@@ -258,12 +258,15 @@
     var showing = !!(kept && mine && kept.email === mine && take(kept));
     if (!showing) show("loading");
 
+    var step = "sign-in" + (nested() ? " (nested)" : " (dialog)");
     try {
       var tok = await token(interactive);
+      step = "reading the file";
       var raw = null;
       var emails = addresses();
       for (var i = 0; i < emails.length && !raw; i++) raw = await fileFor(tok, emails[i]);
       if (!raw) throw new Error(NOT_YOURS);
+      step = "checking the menu";
       if (!take(raw)) throw new Error("not a menu");
       remember("menu", JSON.stringify(raw));
     } catch (error) {
@@ -276,7 +279,9 @@
         show("empty");
       } else {
         console.error("Ask AUM:", error);
-        if (!showing) show("error"); // no detail shown to the user
+        // The reason stays folded away under "Details": a step and an error code, never a token.
+        $("why").textContent = (step + ": " + String((error && (error.errorCode || error.message)) || error)).slice(0, 400);
+        if (!showing) show("error");
       }
     }
   }
