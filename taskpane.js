@@ -205,9 +205,8 @@
   // ---- the user's file ---------------------------------------------------------------------------------
 
   async function item(tok, path) {
-    var reply = await fetch(GRAPH + path + "?$select=id,name,@microsoft.graph.downloadUrl", {
-      headers: { Authorization: "Bearer " + tok },
-    });
+    // No $select: SharePoint leaves the download address out of a reply that selects fields.
+    var reply = await fetch(GRAPH + path, { headers: { Authorization: "Bearer " + tok } });
     if (reply.status === 404 || reply.status === 403) return null;
     if (!reply.ok) throw new Error("Graph " + reply.status);
     return reply.json();
@@ -222,10 +221,18 @@
       found = await item(tok, "/shares/" + ask.shareToken(url) + "/driveItem");
     }
     if (!found) return null;
-    var link = found["@microsoft.graph.downloadUrl"];
-    if (!link) throw new Error("no download address");
-    // The download address is already signed: no Authorization header (and none is allowed across sites).
-    var reply = await fetch(link);
+    var link = found["@microsoft.graph.downloadUrl"] || found["@content.downloadUrl"];
+    var reply;
+    if (link) {
+      // The download address is already signed: no Authorization header (and none is allowed across sites).
+      reply = await fetch(link);
+    } else {
+      if (!found.id) throw new Error("no download address");
+      var drive = (found.parentReference && found.parentReference.driveId) || cfg.driveId;
+      reply = await fetch(GRAPH + "/drives/" + drive + "/items/" + found.id + "/content", {
+        headers: { Authorization: "Bearer " + tok },
+      });
+    }
     if (!reply.ok) throw new Error("download " + reply.status);
     return reply.json();
   }
